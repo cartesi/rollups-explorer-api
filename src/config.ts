@@ -15,7 +15,7 @@ import InputBoxOptimismSepolia from '@cartesi/rollups/deployments/optimism_sepol
 import CartesiDAppFactorySepolia from '@cartesi/rollups/deployments/sepolia/CartesiDAppFactory.json';
 import InputBoxSepolia from '@cartesi/rollups/deployments/sepolia/InputBox.json';
 import rollupsMainnet from '@cartesi/rollups/export/abi/mainnet.json';
-import { GatewaySettings, RpcEndpointSettings } from '@subsquid/evm-processor';
+import { RpcEndpointSettings } from '@subsquid/evm-processor';
 import { Hex } from 'viem';
 import {
     arbitrum,
@@ -38,7 +38,6 @@ import { contracts as ArbitrumContracts } from './deployments/42161/contracts.js
 import { contracts as ArbSepoliaContracts } from './deployments/421614/contracts.json';
 import { contracts as BaseContracts } from './deployments/8453/contracts.json';
 import { contracts as BaseSepoliaContracts } from './deployments/84532/contracts.json';
-import { getArchiveGateway } from './gateways';
 import { parseIntOr, smallerOf } from './utils';
 
 // addresses from deployment/13370. (Probably) the addresses will be the same on all chains
@@ -73,19 +72,10 @@ export const ERC1155SinglePortalAddress =
     rollupsMainnet.contracts.ERC1155SinglePortal.address.toLowerCase();
 export const ERC1155BatchPortalAddress =
     rollupsMainnet.contracts.ERC1155BatchPortal.address.toLowerCase();
-interface ArchiveDataSource {
-    archive: string | GatewaySettings;
-    rpcEndpoint?: string | RpcEndpointSettings;
-}
-interface RpcDataSource {
-    archive?: undefined;
-    rpcEndpoint: string | RpcEndpointSettings;
-}
-
-type DataSources = ArchiveDataSource | RpcDataSource;
-
 export type ProcessorConfig = {
-    dataSource: DataSources;
+    dataSource: {
+        rpcEndpoint: string | RpcEndpointSettings;
+    };
     from: number;
     finalityConfirmation?: number;
     v2?: {
@@ -132,7 +122,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
         case mainnet.id:
             return {
                 dataSource: {
-                    archive: getArchiveGateway('mainnet'),
                     rpcEndpoint: {
                         url: process.env[RPC_URL] ?? 'https://rpc.ankr.com/eth',
                         rateLimit: rateLimit,
@@ -159,7 +148,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
             return {
                 prometheusPort,
                 dataSource: {
-                    archive: getArchiveGateway('sepolia'),
                     rpcEndpoint: {
                         url:
                             process.env[RPC_URL] ??
@@ -187,7 +175,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
             return {
                 prometheusPort,
                 dataSource: {
-                    archive: getArchiveGateway('optimism'),
                     rpcEndpoint: {
                         url:
                             process.env[RPC_URL] ??
@@ -215,7 +202,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
             return {
                 prometheusPort,
                 dataSource: {
-                    archive: getArchiveGateway('optimismSepolia'),
                     rpcEndpoint: {
                         url:
                             process.env[RPC_URL] ??
@@ -243,7 +229,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
             return {
                 prometheusPort,
                 dataSource: {
-                    archive: getArchiveGateway('base'),
                     rpcEndpoint: {
                         url:
                             process.env[RPC_URL] ??
@@ -270,7 +255,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
             return {
                 prometheusPort,
                 dataSource: {
-                    archive: getArchiveGateway('baseSepolia'),
                     rpcEndpoint: {
                         url:
                             process.env[RPC_URL] ??
@@ -298,7 +282,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
             return {
                 prometheusPort,
                 dataSource: {
-                    archive: getArchiveGateway('arbitrum'),
                     rpcEndpoint: {
                         url:
                             process.env[RPC_URL] ??
@@ -326,7 +309,6 @@ export const getConfig = (chainId: number): ProcessorConfig => {
             return {
                 prometheusPort,
                 dataSource: {
-                    archive: getArchiveGateway('arbitrumSepolia'),
                     rpcEndpoint: {
                         url:
                             process.env[RPC_URL] ??

@@ -8,7 +8,6 @@ import {
     vi,
 } from 'vitest';
 import { CartesiDAppFactoryAddress, RollupsAddressBook } from '../src/config';
-import { getArchiveGateway } from '../src/gateways';
 import { createProcessor } from '../src/processor';
 import { loadApplications } from '../src/utils';
 
@@ -17,7 +16,6 @@ vi.mock('@subsquid/evm-processor', async () => {
     const EvmBatchProcessor = vi.fn();
 
     EvmBatchProcessor.prototype.setDataSource = vi.fn().mockReturnThis();
-    EvmBatchProcessor.prototype.setGateway = vi.fn().mockReturnThis();
     EvmBatchProcessor.prototype.setRpcEndpoint = vi.fn().mockReturnThis();
     EvmBatchProcessor.prototype.setPrometheusPort = vi.fn().mockReturnThis();
     EvmBatchProcessor.prototype.setFinalityConfirmation = vi
@@ -43,12 +41,10 @@ const base = 8453;
 const baseSepolia = 84532;
 const arbitrum = 42161;
 const arbitrumSepolia = 421614;
-const archiveApiKeyValue = 'random-key-value';
 
 describe('Processor creation', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.stubEnv('ARCHIVE_GATEWAY_API_KEY', archiveApiKeyValue);
         vi.stubEnv('RPC_URL_11155111', 'https://rpc.ankr.com/eth_sepolia');
     });
 
@@ -86,10 +82,6 @@ describe('Processor creation', () => {
     test('Required configs for base', () => {
         const processor = createProcessor(base);
         const applicationMetadata = loadApplications(base);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('base'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://mainnet.base.org',
@@ -157,10 +149,6 @@ describe('Processor creation', () => {
         const processor = createProcessor(baseSepolia);
         const applicationMetadata = loadApplications(baseSepolia);
 
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('baseSepolia'),
-        );
-
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://sepolia.base.org',
         });
@@ -224,10 +212,6 @@ describe('Processor creation', () => {
     test('Required configs for sepolia', () => {
         const processor = createProcessor(sepolia);
         const applicationMetadata = loadApplications(sepolia);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('sepolia'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://rpc.ankr.com/eth_sepolia',
@@ -306,8 +290,6 @@ describe('Processor creation', () => {
 
     test('Required configs for local/anvil', () => {
         const processor = createProcessor(local);
-
-        expect(processor.setGateway).not.toHaveBeenCalled();
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith(
             'http://127.0.0.1:8545',
         );
@@ -370,8 +352,6 @@ describe('Processor creation', () => {
 
     test('Required configs for local/cannon', () => {
         const processor = createProcessor(cannon);
-
-        expect(processor.setGateway).not.toHaveBeenCalled();
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith(
             'http://127.0.0.1:8545',
         );
@@ -434,10 +414,6 @@ describe('Processor creation', () => {
 
     test('Required configs for optimism', () => {
         const processor = createProcessor(optimism);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('optimism'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://mainnet.optimism.io',
@@ -504,10 +480,6 @@ describe('Processor creation', () => {
     test('Required configs for optimism-sepolia', () => {
         const processor = createProcessor(optimismSepolia);
 
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('optimismSepolia'),
-        );
-
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://sepolia.optimism.io',
         });
@@ -570,10 +542,6 @@ describe('Processor creation', () => {
 
     test('Required configs for arbitrum', () => {
         const processor = createProcessor(arbitrum);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('arbitrum'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://arb1.arbitrum.io/rpc',
@@ -638,10 +606,6 @@ describe('Processor creation', () => {
     test('Required configs for arbitrum sepolia', () => {
         const processor = createProcessor(arbitrumSepolia);
 
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('arbitrumSepolia'),
-        );
-
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://sepolia-rollup.arbitrum.io/rpc',
         });
@@ -705,10 +669,6 @@ describe('Processor creation', () => {
     test('Required configs for mainnet', () => {
         const processor = createProcessor(mainnet);
         const applicationMetadata = loadApplications(mainnet);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('mainnet'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://rpc.ankr.com/eth',
@@ -791,10 +751,6 @@ describe('Processor creation', () => {
 
         const processor = createProcessor(sepolia);
 
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('sepolia'),
-        );
-
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-sepolia-node/v3/api',
         });
@@ -805,10 +761,6 @@ describe('Processor creation', () => {
         vi.stubEnv('RPC_URL_1', myRPCNodeURL);
 
         const processor = createProcessor(mainnet);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('mainnet'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-mainnet-node/v3/api',
@@ -843,10 +795,6 @@ describe('Processor creation', () => {
 
         const processor = createProcessor(base);
 
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('base'),
-        );
-
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-node/v3/api',
         });
@@ -857,10 +805,6 @@ describe('Processor creation', () => {
         vi.stubEnv('RPC_URL_84532', myRPCNodeURL);
 
         const processor = createProcessor(baseSepolia);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('baseSepolia'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-node/v3/api',
@@ -873,10 +817,6 @@ describe('Processor creation', () => {
 
         const processor = createProcessor(optimism);
 
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('optimism'),
-        );
-
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-node/v3/api',
         });
@@ -887,10 +827,6 @@ describe('Processor creation', () => {
         vi.stubEnv('RPC_URL_11155420', myRPCNodeURL);
 
         const processor = createProcessor(optimismSepolia);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('optimismSepolia'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-node/v3/api',
@@ -903,10 +839,6 @@ describe('Processor creation', () => {
 
         const processor = createProcessor(arbitrum);
 
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('arbitrum'),
-        );
-
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-node/v3/api',
         });
@@ -917,10 +849,6 @@ describe('Processor creation', () => {
         vi.stubEnv('RPC_URL_421614', myRPCNodeURL);
 
         const processor = createProcessor(arbitrumSepolia);
-
-        expect(processor.setGateway).toHaveBeenCalledWith(
-            getArchiveGateway('arbitrumSepolia'),
-        );
 
         expect(processor.setRpcEndpoint).toHaveBeenCalledWith({
             url: 'https://my-custom-node/v3/api',
