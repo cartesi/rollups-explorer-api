@@ -61,7 +61,6 @@ services:
             CHAIN_IDS: "11155111"
             RPC_URL_11155111: "${RPC_URL_11155111}"
             RPC_RATE_LIMIT_11155111: 30
-            ARCHIVE_GATEWAY_API_KEY: "${ARCHIVE_GATEWAY_API_KEY}"
             <<: *db-environment
         command: ["npm", "run", "run:process:prod"]
 networks:

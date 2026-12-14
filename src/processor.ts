@@ -20,11 +20,6 @@ import {
 } from './config';
 import { loadApplications } from './utils';
 
-export type NetworkConfig = {
-    archive: string;
-    rpcUrl: string;
-};
-
 export const createProcessor = (chainId: number) => {
     const applicationMetadata = loadApplications(chainId);
     const config = getConfig(chainId);
@@ -67,13 +62,7 @@ export const createProcessor = (chainId: number) => {
             });
     }
 
-    processor = config.dataSource.archive
-        ? processor.setGateway(config.dataSource.archive)
-        : processor;
-
-    processor = config.dataSource.rpcEndpoint
-        ? processor.setRpcEndpoint(config.dataSource.rpcEndpoint)
-        : processor;
+    processor = processor.setRpcEndpoint(config.dataSource.rpcEndpoint);
 
     if (applicationMetadata !== null) {
         const dappFactoryAddresses =
